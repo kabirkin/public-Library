@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryShare - Share Your Stories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .star-rating {
+            display: inline-flex;
+            gap: 2px;
+        }
+        .star {
+            cursor: pointer;
+            color: #d1d5db;
+            transition: color 0.2s;
+        }
+        .star:hover,
+        .star.active {
+            color: #fbbf24;
+        }
+        .story-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-indigo-600 cursor-pointer" onclick="showPage('home')">StoryShare</h1>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="showPage('home')" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</button>
+                    <button onclick="showPage('submit')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">Submit Story</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Hero Section -->
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Discover Amazing Stories</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">Share your creativity and explore stories from writers around the world</p>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <input type="text" id="searchInput" placeholder="Search stories..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="sortBy" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <option value="latest">Latest</option>
+                            <option value="popular">Most Popular</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="wordcount">Word Count</option>
+                        </select>
+                        <button onclick="filterStories()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors">Filter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story Grid -->
+            <div id="storyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Stories will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Story Page -->
+    <div id="submitPage" class="page hidden">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-lg shadow-sm p-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6">Submit Your Story</h2>
+                <form id="storyForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Story Title</label>
+                        <input type="text" id="storyTitle" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Author Name</label>
+                        <input type="text" id="authorName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Story Content</label>
+                        <textarea id="storyContent" required rows="12" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Write your story here..."></textarea>
+                        <p class="text-sm text-gray-500 mt-1">Word count: <span id="wordCount">0</span></p>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-medium transition-colors">Publish Story</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Reader Page -->
+    <div id="readerPage" class="page hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <button onclick="showPage('home')" class="mb-6 text-indigo-600 hover:text-indigo-800 flex items-center">
+                ← Back to Stories
+            </button>
+            <div class="bg-white rounded-lg shadow-sm p-8">
+                <div id="storyHeader" class="border-b pb-6 mb-8">
+                    <!-- Story header will be populated here -->
+                </div>
+                <div id="storyBody" class="story-content text-gray-800">
+                    <!-- Story content will be populated here -->
+                </div>
+                <div class="mt-8 pt-6 border-t">
+                    <h3 class="text-lg font-semibold mb-4">Rate this story</h3>
+                    <div class="flex items-center gap-4">
+                        <div class="star-rating" id="userRating">
+                            <span class="star text-2xl" data-rating="1">★</span>
+                            <span class="star text-2xl" data-rating="2">★</span>
+                            <span class="star text-2xl" data-rating="3">★</span>
+                            <span class="star text-2xl" data-rating="4">★</span>
+                            <span class="star text-2xl" data-rating="5">★</span>
+                        </div>
+                        <button id="submitRating" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">Submit Rating</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        let stories = [
+            {
+                id: 1,
+                title: "The Last Library",
+                author: "Sarah Chen",
+                content: "In a world where books had become extinct, Maya discovered the last library hidden beneath the ruins of an old city. The musty smell of paper and ink filled her nostrils as she stepped into the forgotten sanctuary. Rows upon rows of books stretched before her, their spines telling stories of a time when knowledge was freely shared. She picked up a leather-bound volume, its pages yellowed with age, and began to read. Each word transported her to different worlds, different times, different possibilities. As she read, she realized that she had become the guardian of humanity's written legacy, the keeper of stories that could reshape the future.",
+                views: 1247,
+                ratings: [5, 4, 5, 4, 5, 3, 4, 5],
+                wordCount: 124,
+                dateAdded: new Date('2024-01-15')
+            },
+            {
+                id: 2,
+                title: "Midnight Train",
+                author: "James Rodriguez",
+                content: "The midnight train to nowhere pulled into the station exactly at 12:00 AM, just as it had every night for the past fifty years. But tonight was different. Tonight, Elena had a ticket. She clutched the mysterious golden ticket that had appeared under her door that morning, its surface warm to the touch and inscribed with symbols she couldn't understand. As she stepped aboard, the conductor tipped his hat and smiled knowingly. The train began to move, not forward or backward, but somehow sideways through reality itself. Through the windows, she watched as familiar landscapes transformed into impossible geometries, where purple mountains floated in amber skies and silver rivers flowed upward into crystalline clouds.",
+                views: 892,
+                ratings: [4, 5, 4, 3, 4, 5, 4],
+                wordCount: 156,
+                dateAdded: new Date('2024-01-12')
+            },
+            {
+                id: 3,
+                title: "The Color Collector",
+                author: "Amara Okafor",
+                content: "In the gray city of Monotone, where color had been banned for decades, Zara worked as a Color Collector for the underground resistance. Her job was to find and preserve the last remaining traces of color in the world. Hidden in her basement laboratory, she kept vials of captured sunset orange, bottles of ocean blue, and pressed flowers that still held hints of their original pink and yellow. Each color told a story of the world that once was, when children laughed in gardens full of rainbow flowers and artists painted murals that could make people weep with joy. But the Color Police were getting closer, and Zara knew that soon she would have to make a choice: flee with her precious collection or stay and fight to bring color back to the world.",
+                views: 2156,
+                ratings: [5, 5, 4, 5, 4, 5, 5, 4, 5],
+                wordCount: 178,
+                dateAdded: new Date('2024-01-10')
+            }
+        ];
+
+        let currentStoryId = null;
+        let userRating = 0;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            showPage('home');
+            setupEventListeners();
+            displayStories();
+        });
+
+        function setupEventListeners() {
+            // Word count for story submission
+            document.getElementById('storyContent').addEventListener('input', function() {
+                const wordCount = this.value.trim().split(/\s+/).filter(word => word.length > 0).length;
+                document.getElementById('wordCount').textContent = wordCount;
+            });
+
+            // Story form submission
+            document.getElementById('storyForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitStory();
+            });
+
+            // Star rating system
+            document.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', function() {
+                    userRating = parseInt(this.dataset.rating);
+                    updateStarDisplay();
+                });
+
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    highlightStars(rating);
+                });
+            });
+
+            document.getElementById('userRating').addEventListener('mouseleave', function() {
+                updateStarDisplay();
+            });
+
+            document.getElementById('submitRating').addEventListener('click', submitUserRating);
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', filterStories);
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageId + 'Page').classList.remove('hidden');
+            
+            if (pageId === 'home') {
+                displayStories();
+            }
+        }
+
+        function displayStories() {
+            const grid = document.getElementById('storyGrid');
+            grid.innerHTML = '';
+
+            stories.forEach(story => {
+                const avgRating = calculateAverageRating(story.ratings);
+                const storyCard = createStoryCard(story, avgRating);
+                grid.appendChild(storyCard);
+            });
+        }
+
+        function createStoryCard(story, avgRating) {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer fade-in';
+            card.onclick = () => openStory(story.id);
+
+            card.innerHTML = `
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">${story.title}</h3>
+                    <p class="text-gray-600 mb-4">by ${story.author}</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                        <span>${story.views} views</span>
+                        <span>${story.wordCount} words</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="flex text-yellow-400">
+                                ${generateStarDisplay(avgRating)}
+                            </div>
+                            <span class="ml-2 text-sm text-gray-600">${avgRating.toFixed(1)}</span>
+                        </div>
+                        <span class="text-xs text-gray-400">${formatDate(story.dateAdded)}</span>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function generateStarDisplay(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    stars += '★';
+                } else if (i - 0.5 <= rating) {
+                    stars += '☆';
+                } else {
+                    stars += '☆';
+                }
+            }
+            return stars;
+        }
+
+        function calculateAverageRating(ratings) {
+            if (ratings.length === 0) return 0;
+            return ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function openStory(storyId) {
+            const story = stories.find(s => s.id === storyId);
+            if (!story) return;
+
+            currentStoryId = storyId;
+            story.views++; // Increment view count
+
+            const avgRating = calculateAverageRating(story.ratings);
+            
+            document.getElementById('storyHeader').innerHTML = `
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">${story.title}</h1>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <p class="text-lg text-gray-600 mb-2">by ${story.author}</p>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                            <span>${story.views} views</span>
+                            <span>${story.wordCount} words</span>
+                            <div class="flex items-center">
+                                <div class="flex text-yellow-400 mr-2">
+                                    ${generateStarDisplay(avgRating)}
+                                </div>
+                                <span>${avgRating.toFixed(1)} (${story.ratings.length} ratings)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('storyBody').innerHTML = `
+                <div class="prose prose-lg max-w-none">
+                    ${story.content.split('\n').map(paragraph => `<p class="mb-4">${paragraph}</p>`).join('')}
+                </div>
+            `;
+
+            userRating = 0;
+            updateStarDisplay();
+            showPage('reader');
+        }
+
+        function submitStory() {
+            const title = document.getElementById('storyTitle').value;
+            const author = document.getElementById('authorName').value;
+            const content = document.getElementById('storyContent').value;
+            const wordCount = content.trim().split(/\s+/).filter(word => word.length > 0).length;
+
+            const newStory = {
+                id: stories.length + 1,
+                title,
+                author,
+                content,
+                views: 0,
+                ratings: [],
+                wordCount,
+                dateAdded: new Date()
+            };
+
+            stories.unshift(newStory);
+            
+            // Reset form
+            document.getElementById('storyForm').reset();
+            document.getElementById('wordCount').textContent = '0';
+            
+            // Show success message and redirect
+            alert('Story published successfully!');
+            showPage('home');
+        }
+
+        function highlightStars(rating) {
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function updateStarDisplay() {
+            highlightStars(userRating);
+        }
+
+        function submitUserRating() {
+            if (userRating === 0) {
+                alert('Please select a rating first!');
+                return;
+            }
+
+            const story = stories.find(s => s.id === currentStoryId);
+            if (story) {
+                story.ratings.push(userRating);
+                alert('Thank you for your rating!');
+                
+                // Refresh the story display
+                openStory(currentStoryId);
+            }
+        }
+
+        function filterStories() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const sortBy = document.getElementById('sortBy').value;
+
+            let filteredStories = [...stories];
+
+            // Filter by search term
+            if (searchTerm) {
+                filteredStories = filteredStories.filter(story => 
+                    story.title.toLowerCase().includes(searchTerm) ||
+                    story.author.toLowerCase().includes(searchTerm) ||
+                    story.content.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Sort stories
+            switch (sortBy) {
+                case 'popular':
+                    filteredStories.sort((a, b) => b.views - a.views);
+                    break;
+                case 'rating':
+                    filteredStories.sort((a, b) => calculateAverageRating(b.ratings) - calculateAverageRating(a.ratings));
+                    break;
+                case 'wordcount':
+                    filteredStories.sort((a, b) => b.wordCount - a.wordCount);
+                    break;
+                case 'latest':
+                default:
+                    filteredStories.sort((a, b) => b.dateAdded - a.dateAdded);
+                    break;
+            }
+
+            // Display filtered stories
+            const grid = document.getElementById('storyGrid');
+            grid.innerHTML = '';
+
+            filteredStories.forEach(story => {
+                const avgRating = calculateAverageRating(story.ratings);
+                const storyCard = createStoryCard(story, avgRating);
+                grid.appendChild(storyCard);
+            });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97be814575243e27',t:'MTc1NzMzNTEyOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
